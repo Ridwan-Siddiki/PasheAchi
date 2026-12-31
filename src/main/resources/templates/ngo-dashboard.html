@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('NGO Workspace')}"></head>
+<body class="bg-[#FAF8F5] text-[#1C1917] antialiased min-h-screen flex flex-col">
+
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <span class="inline-flex items-center rounded-full bg-[#FFF1F2] px-3 py-1 text-xs font-semibold text-[#E11D48]">
+                NGO Field Operations
+            </span>
+            <h1 class="mt-2 text-2xl font-bold text-[#1C1917]" th:text="${currentUser.organizationName}">NGO Workspace</h1>
+            <p class="text-sm text-[#78716C]">Post verified ward needs and confirm delivery when donor shipments arrive.</p>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <section class="lg:col-span-5 rounded-2xl border border-[#F3EFEA] bg-[#FFFFFF] p-6 shadow-sm space-y-5">
+            <div>
+                <h2 class="text-lg font-bold text-[#1C1917]">Post New Ward Need</h2>
+                <p class="text-xs text-[#78716C] mt-0.5">Submissions enter coordinator review and are checked automatically for same ward duplicates.</p>
+            </div>
+
+            <form th:action="@{/ngo/needs}" th:object="${needForm}" method="post" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="ward" class="block text-xs font-semibold uppercase tracking-wide text-[#78716C] mb-1">Ward</label>
+                        <input id="ward" type="text" th:field="*{ward}" required placeholder="e.g. Ward 14"
+                               class="w-full rounded-xl border border-[#F3EFEA] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#1C1917] focus:border-[#F43F5E] focus:outline-none">
+                        <p th:if="${#fields.hasErrors('ward')}" th:errors="*{ward}" class="mt-1 text-xs text-[#E11D48]"></p>
+                    </div>
+                    <div>
+                        <label for="category" class="block text-xs font-semibold uppercase tracking-wide text-[#78716C] mb-1">Category</label>
+                        <input id="category" type="text" th:field="*{category}" required placeholder="e.g. Food, Clean Water"
+                               class="w-full rounded-xl border border-[#F3EFEA] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#1C1917] focus:border-[#F43F5E] focus:outline-none">
+                        <p th:if="${#fields.hasErrors('category')}" th:errors="*{category}" class="mt-1 text-xs text-[#E11D48]"></p>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="itemName" class="block text-xs font-semibold uppercase tracking-wide text-[#78716C] mb-1">Item Name</label>
+                    <input id="itemName" type="text" th:field="*{itemName}" required placeholder="e.g. Dry Food Packs"
+                           class="w-full rounded-xl border border-[#F3EFEA] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#1C1917] focus:border-[#F43F5E] focus:outline-none">
+                    <p th:if="${#fields.hasErrors('itemName')}" th:errors="*{itemName}" class="mt-1 text-xs text-[#E11D48]"></p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="quantityNeeded" class="block text-xs font-semibold uppercase tracking-wide text-[#78716C] mb-1">Quantity Needed</label>
+                        <input id="quantityNeeded" type="number" min="1" th:field="*{quantityNeeded}" required placeholder="200"
+                               class="w-full rounded-xl border border-[#F3EFEA] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#1C1917] tabular-nums focus:border-[#F43F5E] focus:outline-none">
+                        <p th:if="${#fields.hasErrors('quantityNeeded')}" th:errors="*{quantityNeeded}" class="mt-1 text-xs text-[#E11D48]"></p>
+                    </div>
+                    <div>
+                        <label for="unit" class="block text-xs font-semibold uppercase tracking-wide text-[#78716C] mb-1">Unit</label>
+                        <input id="unit" type="text" th:field="*{unit}" required placeholder="packs, blankets, kits"
+                               class="w-full rounded-xl border border-[#F3EFEA] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#1C1917] focus:border-[#F43F5E] focus:outline-none">
+                        <p th:if="${#fields.hasErrors('unit')}" th:errors="*{unit}" class="mt-1 text-xs text-[#E11D48]"></p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="urgency" class="block text-xs font-semibold uppercase tracking-wide text-[#78716C] mb-1">Urgency</label>
+                        <select id="urgency" th:field="*{urgency}"
+                                class="w-full rounded-xl border border-[#F3EFEA] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#1C1917] focus:border-[#F43F5E] focus:outline-none">
+                            <option th:each="u : ${urgencies}" th:value="${u}" th:text="${u}">URGENCY</option>
+                        </select>
+                        <p th:if="${#fields.hasErrors('urgency')}" th:errors="*{urgency}" class="mt-1 text-xs text-[#E11D48]"></p>
+                    </div>
+                    <div>
+                        <label for="deadline" class="block text-xs font-semibold uppercase tracking-wide text-[#78716C] mb-1">Deadline</label>
+                        <input id="deadline" type="date" th:field="*{deadline}" required
+                               class="w-full rounded-xl border border-[#F3EFEA] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#1C1917] focus:border-[#F43F5E] focus:outline-none">
+                        <p th:if="${#fields.hasErrors('deadline')}" th:errors="*{deadline}" class="mt-1 text-xs text-[#E11D48]"></p>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="description" class="block text-xs font-semibold uppercase tracking-wide text-[#78716C] mb-1">Field Notes (Optional)</label>
+                    <textarea id="description" rows="3" th:field="*{description}" placeholder="Delivery landmark, target households, or handling details"
+                              class="w-full rounded-xl border border-[#F3EFEA] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#1C1917] focus:border-[#F43F5E] focus:outline-none"></textarea>
+                    <p th:if="${#fields.hasErrors('description')}" th:errors="*{description}" class="mt-1 text-xs text-[#E11D48]"></p>
+                </div>
+
+                <button type="submit"
+                        class="w-full rounded-xl bg-[#F43F5E] px-5 py-3 text-sm font-semibold text-white hover:bg-[#E11D48] transition-colors shadow-sm cursor-pointer">
+                    Submit Ward Need
+                </button>
+            </form>
+        </section>
+
+        <section class="lg:col-span-7 rounded-2xl border border-[#F3EFEA] bg-[#FFFFFF] p-6 shadow-sm space-y-5">
+            <div>
+                <h2 class="text-lg font-bold text-[#1C1917]">Incoming Donor Pledges</h2>
+                <p class="text-xs text-[#78716C] mt-0.5">Confirm receipt once a donor marks their shipment as SENT to update delivered totals.</p>
+            </div>
+
+            <div th:if="${#lists.isEmpty(incomingPledges)}"
+                 class="rounded-xl bg-[#FAF8F5] p-6 text-center text-sm text-[#78716C]">
+                No donor pledges received yet.
+            </div>
+
+            <div th:if="${!#lists.isEmpty(incomingPledges)}" class="space-y-3">
+                <div th:each="pledge : ${incomingPledges}"
+                     class="rounded-2xl border border-[#F3EFEA] bg-[#FAF8F5] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div class="space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="rounded-lg bg-[#FFFFFF] border border-[#F3EFEA] px-2 py-0.5 text-xs font-bold text-[#1C1917]"
+                                  th:text="${pledge.need.ward}">Ward</span>
+                            <span class="text-sm font-bold text-[#1C1917]" th:text="${pledge.need.itemName}">Item</span>
+                            <span th:if="${pledge.status.name() == 'PLEDGED'}"
+                                  class="rounded-full bg-[#F3EFEA] px-2.5 py-0.5 text-xs font-semibold text-[#57534E]">PLEDGED</span>
+                            <span th:if="${pledge.status.name() == 'SENT'}"
+                                  class="rounded-full bg-[#FFFBEB] px-2.5 py-0.5 text-xs font-semibold text-[#D97706]">SENT</span>
+                            <span th:if="${pledge.status.name() == 'DELIVERED'}"
+                                  class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-[#059669]">DELIVERED</span>
+                        </div>
+                        <p class="text-xs text-[#78716C]">
+                            Donor: <strong class="text-[#1C1917]" th:text="${pledge.donor.organizationName}">Donor</strong>
+                            <span> · Quantity: </span>
+                            <strong class="text-[#1C1917] tabular-nums" th:text="${pledge.quantity} + ' ' + ${pledge.need.unit}">0 units</strong>
+                        </p>
+                        <p th:if="${pledge.note != null and !#strings.isEmpty(pledge.note)}"
+                           class="text-xs text-[#78716C]"
+                           th:text="'Note: ' + ${pledge.note}">Note</p>
+                    </div>
+
+                    <div class="shrink-0">
+                        <form th:if="${pledge.status.name() == 'SENT'}"
+                              th:action="@{/ngo/pledges/{id}/deliver(id=${pledge.id})}"
+                              method="post">
+                            <button type="submit"
+                                    class="rounded-xl bg-[#059669] px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 transition-colors cursor-pointer">
+                                Confirm Delivery
+                            </button>
+                        </form>
+                        <span th:if="${pledge.status.name() == 'PLEDGED'}"
+                              class="inline-block text-xs font-medium text-[#78716C]">
+                            Awaiting dispatch
+                        </span>
+                        <span th:if="${pledge.status.name() == 'DELIVERED'}"
+                              class="inline-block text-xs font-semibold text-[#059669]">
+                            Confirmed
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <section class="space-y-4">
+        <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold text-[#1C1917]">My Posted Ward Needs</h2>
+            <span class="text-xs font-semibold text-[#78716C] tabular-nums" th:text="${#lists.size(myNeeds)} + ' total'">0 total</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <article th:each="need : ${myNeeds}"
+                     class="rounded-2xl border border-[#F3EFEA] bg-[#FFFFFF] p-6 shadow-sm flex flex-col justify-between gap-4">
+                <div class="space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="rounded-lg bg-[#FAF8F5] border border-[#F3EFEA] px-2.5 py-1 text-xs font-bold text-[#1C1917]"
+                                  th:text="${need.ward}">Ward</span>
+                            <span th:replace="~{fragments/layout :: urgencyBadge(${need.urgency})}"></span>
+                        </div>
+                        <span th:text="${need.status}"
+                              th:classappend="${need.status.name() == 'APPROVED'} ? ' bg-emerald-50 text-[#059669]' : (${need.status.name() == 'FULLY_PLEDGED'} ? ' bg-[#FFFBEB] text-[#D97706]' : (${need.status.name() == 'REJECTED'} ? ' bg-[#FFF1F2] text-[#E11D48]' : ' bg-[#F3EFEA] text-[#57534E]'))"
+                              class="rounded-full px-2.5 py-1 text-xs font-semibold">STATUS</span>
+                    </div>
+
+                    <div>
+                        <h3 class="text-base font-bold text-[#1C1917]" th:text="${need.itemName}">Item</h3>
+                        <p class="text-xs text-[#78716C]" th:text="${need.category} + ' · ' + ${need.unit}">Category</p>
+                    </div>
+
+                    <div th:if="${need.duplicateWarning}"
+                         class="rounded-xl border border-amber-200 bg-[#FFFBEB] px-3.5 py-2.5 text-xs font-medium text-[#D97706]">
+                        <span th:text="${need.duplicateNotice != null ? need.duplicateNotice : 'Same ward duplicate warning detected.'}">Duplicate warning</span>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <div th:replace="~{fragments/layout :: progressBlock(${need})}"></div>
+                    <p class="text-xs text-[#78716C] tabular-nums">
+                        Deadline: <strong class="text-[#1C1917]" th:text="${need.deadline}">2026/01/01</strong>
+                    </p>
+                </div>
+            </article>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

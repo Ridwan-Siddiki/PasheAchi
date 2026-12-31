@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Public Ward Aid Board')}"></head>
+<body class="bg-[#FAF8F5] text-[#1C1917] antialiased min-h-screen flex flex-col">
+
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div th:if="${param.logout}"
+         class="rounded-2xl border border-[#F3EFEA] bg-[#FFFFFF] px-5 py-3.5 text-sm text-[#1C1917] shadow-sm">
+        You have been signed out safely.
+    </div>
+
+    <section class="rounded-2xl border border-[#F3EFEA] bg-[#FFFFFF] p-6 sm:p-8 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div class="max-w-2xl space-y-2">
+                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#1C1917]">
+                    Live Ward Level Aid and Resource Board
+                </h1>
+                <p class="text-sm sm:text-base text-[#78716C]">
+                    Connecting local NGOs, CSR donors, student volunteer clubs, and ward coordinators so every essential item reaches the right ward without overlap or gaps.
+                </p>
+            </div>
+            <div class="flex flex-wrap gap-3">
+                <a th:if="${currentUser == null}"
+                   th:href="@{/register}"
+                   class="inline-flex items-center justify-center rounded-xl border border-[#F3EFEA] bg-[#FAF8F5] px-5 py-2.5 text-sm font-semibold text-[#1C1917] hover:border-[#F43F5E] hover:text-[#F43F5E] transition-colors">
+                    Register NGO or Donor
+                </a>
+                <a th:if="${currentUser == null}"
+                   th:href="@{/login}"
+                   class="inline-flex items-center justify-center rounded-xl bg-[#F43F5E] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#E11D48] transition-colors shadow-sm">
+                    Partner Sign In
+                </a>
+                <a th:if="${currentUser != null and currentUser.role.name() == 'DONOR'}"
+                   th:href="@{/donor}"
+                   class="inline-flex items-center justify-center rounded-xl bg-[#F43F5E] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#E11D48] transition-colors shadow-sm">
+                    Pledge Aid Now
+                </a>
+                <a th:if="${currentUser != null and currentUser.role.name() == 'NGO'}"
+                   th:href="@{/ngo}"
+                   class="inline-flex items-center justify-center rounded-xl bg-[#F43F5E] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#E11D48] transition-colors shadow-sm">
+                    Post a Ward Need
+                </a>
+                <a th:if="${currentUser != null and currentUser.role.name() == 'COORDINATOR'}"
+                   th:href="@{/coordinator}"
+                   class="inline-flex items-center justify-center rounded-xl bg-[#F43F5E] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#E11D48] transition-colors shadow-sm">
+                    Review Pending Needs
+                </a>
+            </div>
+        </div>
+
+        <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="rounded-2xl border border-[#F3EFEA] bg-[#FAF8F5] p-5">
+                <p class="text-xs font-semibold uppercase tracking-wide text-[#78716C]">Total Active Needs</p>
+                <p class="mt-2 text-3xl font-bold text-[#1C1917] tabular-nums" th:text="${totalActiveNeeds}">0</p>
+                <p class="mt-1 text-xs text-[#78716C]">Approved ward requests awaiting full delivery</p>
+            </div>
+            <div class="rounded-2xl border border-[#F3EFEA] bg-[#FAF8F5] p-5">
+                <p class="text-xs font-semibold uppercase tracking-wide text-[#78716C]">Total Items Pledged</p>
+                <p class="mt-2 text-3xl font-bold text-[#D97706] tabular-nums" th:text="${totalItemsPledged}">0</p>
+                <p class="mt-1 text-xs text-[#78716C]">Committed by CSR and volunteer partners</p>
+            </div>
+            <div class="rounded-2xl border border-[#F3EFEA] bg-[#FAF8F5] p-5">
+                <p class="text-xs font-semibold uppercase tracking-wide text-[#78716C]">Total Items Delivered</p>
+                <p class="mt-2 text-3xl font-bold text-[#059669] tabular-nums" th:text="${totalItemsDelivered}">0</p>
+                <p class="mt-1 text-xs text-[#78716C]">Verified on arrival by field NGOs</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="rounded-2xl border border-[#F3EFEA] bg-[#FFFFFF] p-5 shadow-sm">
+        <form th:action="@{/}" method="get" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-4 items-end">
+            <div>
+                <label for="ward" class="block text-xs font-semibold uppercase tracking-wide text-[#78716C] mb-1.5">
+                    Filter by Ward
+                </label>
+                <select id="ward" name="ward"
+                        class="w-full rounded-xl border border-[#F3EFEA] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#1C1917] focus:border-[#F43F5E] focus:outline-none">
+                    <option value="">All Wards</option>
+                    <option th:each="w : ${wards}"
+                            th:value="${w}"
+                            th:text="${w}"
+                            th:selected="${selectedWard.equalsIgnoreCase(w)}">Ward</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="urgency" class="block text-xs font-semibold uppercase tracking-wide text-[#78716C] mb-1.5">
+                    Filter by Urgency
+                </label>
+                <select id="urgency" name="urgency"
+                        class="w-full rounded-xl border border-[#F3EFEA] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#1C1917] focus:border-[#F43F5E] focus:outline-none">
+                    <option value="">All Urgencies</option>
+                    <option th:each="u : ${urgencies}"
+                            th:value="${u.name()}"
+                            th:text="${u.name()}"
+                            th:selected="${selectedUrgency == u.name()}">URGENCY</option>
+                </select>
+            </div>
+
+            <div class="flex items-center gap-2 sm:col-span-1 lg:col-span-2">
+                <button type="submit"
+                        class="rounded-xl bg-[#F43F5E] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#E11D48] transition-colors cursor-pointer">
+                    Apply Filters
+                </button>
+                <a th:href="@{/}"
+                   class="rounded-xl border border-[#F3EFEA] bg-[#FAF8F5] px-4 py-2.5 text-sm font-semibold text-[#78716C] hover:text-[#1C1917] transition-colors">
+                    Reset
+                </a>
+            </div>
+        </form>
+    </section>
+
+    <section class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+                <h2 class="text-lg font-bold text-[#1C1917]">Approved Ward Needs</h2>
+                <p class="text-xs text-[#78716C]">Sorted by priority: open urgent needs first, then earliest deadline, with fully delivered items last.</p>
+            </div>
+            <span class="text-xs font-semibold text-[#78716C] tabular-nums"
+                  th:text="${#lists.size(needs)} + ' ward needs shown'">0 ward needs shown</span>
+        </div>
+
+        <div th:if="${#lists.isEmpty(needs)}"
+             class="rounded-2xl border border-[#F3EFEA] bg-[#FFFFFF] p-10 text-center shadow-sm">
+            <p class="text-base font-semibold text-[#1C1917]">No ward needs match your selected filters.</p>
+            <p class="mt-1 text-sm text-[#78716C]">Reset filters to view all active ward aid requests.</p>
+        </div>
+
+        <div th:if="${!#lists.isEmpty(needs)}" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <article th:each="need : ${needs}"
+                     class="rounded-2xl border border-[#F3EFEA] bg-[#FFFFFF] p-6 shadow-sm flex flex-col justify-between gap-5">
+                <div class="space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="inline-flex items-center rounded-lg bg-[#FAF8F5] border border-[#F3EFEA] px-2.5 py-1 text-xs font-bold text-[#1C1917]"
+                                  th:text="${need.ward}">Ward</span>
+                            <span th:replace="~{fragments/layout :: urgencyBadge(${need.urgency})}"></span>
+                        </div>
+                        <span th:if="${need.fullyDelivered}"
+                              class="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-[#059669]">
+                            Delivered
+                        </span>
+                        <span th:if="${!need.fullyDelivered and need.fullyPledged}"
+                              class="inline-flex items-center rounded-full bg-[#FFFBEB] px-2.5 py-1 text-xs font-semibold text-[#D97706]">
+                            Fully Pledged
+                        </span>
+                        <span th:if="${!need.fullyPledged}"
+                              class="inline-flex items-center rounded-full bg-[#FFF1F2] px-2.5 py-1 text-xs font-semibold text-[#F43F5E]">
+                            Open
+                        </span>
+                    </div>
+
+                    <div>
+                        <h3 class="text-lg font-bold text-[#1C1917]" th:text="${need.itemName}">Item Name</h3>
+                        <p class="text-xs font-medium text-[#78716C]">
+                            <span th:text="${need.category}">Category</span>
+                            <span> · </span>
+                            <span th:text="${need.unit}">units</span>
+                        </p>
+                    </div>
+
+                    <p th:if="${need.description != null and !#strings.isEmpty(need.description)}"
+                       class="text-sm text-[#78716C] leading-relaxed"
+                       th:text="${need.description}">Description</p>
+                </div>
+
+                <div class="space-y-4">
+                    <div th:replace="~{fragments/layout :: progressBlock(${need})}"></div>
+
+                    <div class="flex items-center justify-between pt-3 border-t border-[#F3EFEA] text-xs text-[#78716C]">
+                        <span>By <strong class="font-semibold text-[#1C1917]" th:text="${need.createdBy.organizationName}">NGO</strong></span>
+                        <span class="tabular-nums">Deadline: <strong class="font-semibold text-[#1C1917]" th:text="${need.deadline}">2026/01/01</strong></span>
+                    </div>
+
+                    <div th:if="${!need.fullyPledged}" class="pt-1">
+                        <a th:if="${currentUser != null and currentUser.role.name() == 'DONOR'}"
+                           th:href="@{/donor(ward=${need.ward})}"
+                           class="block w-full text-center rounded-xl bg-[#F43F5E] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#E11D48] transition-colors">
+                            Pledge Up to <span class="tabular-nums" th:text="${need.remainingQuantity}">0</span> <span th:text="${need.unit}">units</span>
+                        </a>
+                        <a th:if="${currentUser == null}"
+                           th:href="@{/login}"
+                           class="block w-full text-center rounded-xl border border-[#F3EFEA] bg-[#FAF8F5] px-4 py-2.5 text-xs font-semibold text-[#1C1917] hover:border-[#F43F5E] hover:text-[#F43F5E] transition-colors">
+                            Sign in as Donor to pledge (<span class="tabular-nums" th:text="${need.remainingQuantity}">0</span> remaining)
+                        </a>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>
