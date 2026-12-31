@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(pageTitle)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} + ' | PasheAchi'">PasheAchi</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-[#FAF8F5] text-[#1C1917] antialiased">
+
+<header th:fragment="navbar" class="sticky top-0 z-30 bg-[#FFFFFF] border-b border-[#F3EFEA]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-wrap items-center justify-between gap-4 py-3.5">
+            <a th:href="@{/}" class="group flex items-center gap-3">
+                <span class="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-[#F43F5E] to-[#E11D48] text-white shadow-md shadow-[#F43F5E]/25 ring-1 ring-inset ring-white/25 transition-transform group-hover:scale-105">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 13.5c-1.8-1.4-4-3.1-4-5.2A2.3 2.3 0 0 1 10.3 6c.9 0 1.5.5 1.7 1.1C12.2 6.5 12.8 6 13.7 6A2.3 2.3 0 0 1 16 8.3c0 2.1-2.2 3.8-4 5.2Z" fill="currentColor" stroke="none"></path>
+                        <path d="M3.5 14.5c1.8 0 3.2.8 4.4 1.8 1.2 1 2.6 1.7 4.1 1.7s2.9-.7 4.1-1.7c1.2-1 2.6-1.8 4.4-1.8"></path>
+                        <path d="M6 19.5c1.8 1 3.8 1.5 6 1.5s4.2-.5 6-1.5"></path>
+                    </svg>
+                </span>
+                <span class="text-xl font-extrabold tracking-tight text-[#1C1917]">Pashe<span class="text-[#F43F5E]">Achi</span></span>
+            </a>
+
+            <nav class="flex flex-wrap items-center gap-2 sm:gap-3 text-sm font-medium">
+                <a th:href="@{/}"
+                   th:classappend="${currentPath == '/'} ? ' text-[#F43F5E] bg-[#FFF1F2]' : ' text-[#78716C] hover:text-[#1C1917] hover:bg-[#FAF8F5]'"
+                   class="px-3 py-2 rounded-xl transition-colors">
+                    Live Board
+                </a>
+
+                <a th:if="${currentUser != null and currentUser.role.name() == 'NGO'}"
+                   th:href="@{/ngo}"
+                   th:classappend="${currentPath.startsWith('/ngo')} ? ' text-[#F43F5E] bg-[#FFF1F2]' : ' text-[#78716C] hover:text-[#1C1917] hover:bg-[#FAF8F5]'"
+                   class="px-3 py-2 rounded-xl transition-colors">
+                    NGO Workspace
+                </a>
+
+                <a th:if="${currentUser != null and currentUser.role.name() == 'DONOR'}"
+                   th:href="@{/donor}"
+                   th:classappend="${currentPath.startsWith('/donor')} ? ' text-[#F43F5E] bg-[#FFF1F2]' : ' text-[#78716C] hover:text-[#1C1917] hover:bg-[#FAF8F5]'"
+                   class="px-3 py-2 rounded-xl transition-colors">
+                    Donor Workspace
+                </a>
+
+                <a th:if="${currentUser != null and currentUser.role.name() == 'COORDINATOR'}"
+                   th:href="@{/coordinator}"
+                   th:classappend="${currentPath.startsWith('/coordinator')} ? ' text-[#F43F5E] bg-[#FFF1F2]' : ' text-[#78716C] hover:text-[#1C1917] hover:bg-[#FAF8F5]'"
+                   class="px-3 py-2 rounded-xl transition-colors">
+                    Coordinator Desk
+                </a>
+
+                <div th:if="${currentUser != null}" class="flex items-center gap-2 pl-2 border-l border-[#F3EFEA]">
+                    <div class="hidden sm:block text-right leading-tight">
+                        <span class="block text-xs font-semibold text-[#1C1917]" th:text="${currentUser.organizationName}">Organization</span>
+                        <span class="block text-[11px] text-[#78716C]" th:text="${currentUser.role}">ROLE</span>
+                    </div>
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit"
+                                class="px-3.5 py-2 rounded-xl border border-[#F3EFEA] bg-[#FAF8F5] text-xs font-semibold text-[#1C1917] hover:border-[#F43F5E] hover:text-[#F43F5E] transition-colors cursor-pointer">
+                            Sign Out
+                        </button>
+                    </form>
+                </div>
+
+                <a th:if="${currentUser == null}"
+                   th:href="@{/register}"
+                   th:classappend="${currentPath == '/register'} ? ' text-[#F43F5E] border-[#F43F5E] bg-[#FFF1F2]' : ' text-[#1C1917] border-[#F3EFEA] bg-[#FAF8F5] hover:border-[#F43F5E] hover:text-[#F43F5E]'"
+                   class="px-4 py-2 rounded-xl border font-semibold transition-colors">
+                    Register
+                </a>
+
+                <a th:if="${currentUser == null}"
+                   th:href="@{/login}"
+                   class="px-4 py-2 rounded-xl bg-[#F43F5E] text-white font-semibold hover:bg-[#E11D48] transition-colors shadow-sm">
+                    Sign In
+                </a>
+            </nav>
+        </div>
+    </div>
+</header>
+
+<div th:fragment="alerts" class="space-y-3">
+    <div th:if="${successMessage}"
+         class="rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-3.5 text-sm font-medium text-emerald-900">
+        <span th:text="${successMessage}">Success</span>
+    </div>
+    <div th:if="${warningMessage}"
+         class="rounded-2xl border border-amber-200 bg-[#FFFBEB] px-5 py-3.5 text-sm font-medium text-[#D97706]">
+        <span th:text="${warningMessage}">Warning</span>
+    </div>
+    <div th:if="${errorMessage}"
+         class="rounded-2xl border border-rose-200 bg-[#FFF1F2] px-5 py-3.5 text-sm font-medium text-[#E11D48]">
+        <span th:text="${errorMessage}">Error</span>
+    </div>
+</div>
+
+<span th:fragment="urgencyBadge(urgency)"
+      th:text="${urgency}"
+      th:classappend="${urgency.name() == 'CRITICAL'} ? ' bg-[#FFF1F2] text-[#E11D48]' : (${urgency.name() == 'HIGH'} ? ' bg-[#FFFBEB] text-[#D97706]' : ' bg-[#F3EFEA] text-[#57534E]')"
+      class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold tracking-wide">
+    URGENCY
+</span>
+
+<div th:fragment="progressBlock(need)" class="space-y-3">
+    <div class="grid grid-cols-3 gap-2 rounded-xl bg-[#FAF8F5] p-3 text-center">
+        <div>
+            <p class="text-[11px] font-medium uppercase tracking-wide text-[#78716C]">Needed</p>
+            <p class="mt-0.5 text-base font-bold text-[#1C1917] tabular-nums" th:text="${need.quantityNeeded}">0</p>
+        </div>
+        <div class="border-x border-[#F3EFEA]">
+            <p class="text-[11px] font-medium uppercase tracking-wide text-[#78716C]">Pledged</p>
+            <p class="mt-0.5 text-base font-bold text-[#D97706] tabular-nums" th:text="${need.quantityPledged}">0</p>
+        </div>
+        <div>
+            <p class="text-[11px] font-medium uppercase tracking-wide text-[#78716C]">Delivered</p>
+            <p class="mt-0.5 text-base font-bold text-[#059669] tabular-nums" th:text="${need.quantityDelivered}">0</p>
+        </div>
+    </div>
+
+    <div class="space-y-2">
+        <div>
+            <div class="flex items-center justify-between text-xs mb-1">
+                <span class="font-medium text-[#78716C]">Pledged Progress</span>
+                <span class="font-semibold text-[#1C1917] tabular-nums" th:text="${need.pledgedPercent} + '%'">0%</span>
+            </div>
+            <div class="h-2 w-full overflow-hidden rounded-full bg-[#F3EFEA]">
+                <div class="h-full rounded-full bg-[#F59E0B]" th:style="'width:' + ${need.pledgedPercent} + '%'"></div>
+            </div>
+        </div>
+        <div>
+            <div class="flex items-center justify-between text-xs mb-1">
+                <span class="font-medium text-[#78716C]">Delivered Progress</span>
+                <span class="font-semibold text-[#1C1917] tabular-nums" th:text="${need.deliveredPercent} + '%'">0%</span>
+            </div>
+            <div class="h-2 w-full overflow-hidden rounded-full bg-[#F3EFEA]">
+                <div class="h-full rounded-full bg-[#059669]" th:style="'width:' + ${need.deliveredPercent} + '%'"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:fragment="footer" class="mt-16 border-t border-[#F3EFEA] bg-[#FFFFFF]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#78716C]">
+        <p><span class="font-semibold text-[#1C1917]">PasheAchi</span> Community Aid Platform</p>
+        <p>Connecting local NGOs, donors, and ward coordinators</p>
+    </div>
+</footer>
+
+</body>
+</html>
